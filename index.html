@@ -2,7 +2,7 @@
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>每日一字</title>
-<meta name="claude:search" content="每日一字：類似 Wordle 的中文猜字遊戲，六次機會猜出一個繁體常用字。每次猜測比對部首、部首筆畫、聲母、韻母、聲調五個部件，以綠色（相同）與黃色（接近）提示，可開啟困難模式。注音為主，附規則頁面。">
+<meta name="claude:search" content="每日一字：類似 Wordle 的中文猜字遊戲，六次機會猜出一個繁體常用字。每次猜測比對部首、總筆畫、聲母、韻母、聲調五個部件，以綠色（相同）與黃色（接近）提示，可開啟困難模式。注音為主，附規則頁面。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet">
 <style>
@@ -47,6 +47,7 @@ h1{margin:0 auto 0 0;font:900 26px/1 var(--serif);letter-spacing:.04em}
 .t .zy{font:400 13px/1.1 sans-serif;margin-top:2px;opacity:.75}
 .t.G,.t.Y,.t.X{color:#fff;border-color:transparent}
 .t.G{background:var(--g)}.t.Y{background:var(--y);color:#1b1400}.t.X{background:var(--x)}
+.t.R{background:repeating-linear-gradient(135deg,var(--y) 0 7px,#ecc760 7px 14px);color:#1b1400;border:2px dashed #8a6508}
 .t.flip{animation:fl .45s both}
 @keyframes fl{0%{transform:rotateX(90deg)}100%{transform:none}}
 .shake{animation:sh .35s}
@@ -86,6 +87,7 @@ form{display:flex;gap:8px}
 .ri>div{padding:8px 10px;border-radius:8px;line-height:1.45}
 .ri .n{font-weight:700;background:var(--cell);display:flex;align-items:center}
 .ri .g{background:var(--g);color:#fff}.ri .y{background:var(--y);color:#1b1400}
+.sr{display:inline-block;width:1.4em;height:1em;vertical-align:-.1em;border-radius:3px;background:repeating-linear-gradient(135deg,var(--y) 0 4px,#ecc760 4px 8px);border:1.5px dashed #8a6508}
 .note{font-size:14px;color:var(--mute)}
 .grp{display:grid;grid-template-columns:4em minmax(0,1fr);gap:4px 10px;font-size:15px}
 .grp b{font-weight:700}.grp span{font-family:var(--serif);letter-spacing:.15em}
@@ -97,20 +99,20 @@ form{display:flex;gap:8px}
 <p>六次機會猜出一個繁體常用字。每猜一個字，會比對它和答案的五個部件：綠色代表相同，黃色代表接近，灰色代表不符合。</p>
 <h3>綠色與黃色怎麼判定</h3>
 <div class="rl">
-<div class="ri"><div class="n">部首</div><div class="g">綠：同一個部首（氵與水、扌與手、艹與艸都算同部）</div><div class="y">黃：部首不同，但屬同一意義類別（見下方分類表）</div></div>
-<div class="ri"><div class="n">部首筆畫</div><div class="g">綠：筆畫數相同</div><div class="y">黃：相差 1 畫。格子上的 ↑↓ 表示答案的部首筆畫比你多或少</div></div>
+<div class="ri"><div class="n">部首</div><div class="g">綠：同一個部首（氵與水、扌與手、艹與艸都算同部）</div><div class="y">黃：部首不同，但屬同一意義類別（見下方分類表）。<br><span class="sr"></span> 斜紋黃：部首不同、也不同類，但部首筆畫相同（格子下方會寫「部首同畫」）</div></div>
+<div class="ri"><div class="n">總筆畫</div><div class="g">綠：整個字的筆畫數相同</div><div class="y">黃：總筆畫相差 2 畫以內。格子上的 ↑↓ 表示答案的總筆畫比你多或少</div></div>
 <div class="ri"><div class="n">聲母</div><div class="g">綠：聲母相同（無聲母也算一種）</div><div class="y">黃：發音部位相同：唇音 ㄅㄆㄇㄈ、舌尖 ㄉㄊㄋㄌ、舌根 ㄍㄎㄏ、舌面 ㄐㄑㄒ、翹舌 ㄓㄔㄕㄖ、平舌 ㄗㄘㄙ</div></div>
 <div class="ri"><div class="n">韻母</div><div class="g">綠：整個韻母相同</div><div class="y">黃：介音（ㄧㄨㄩ）相同，或去掉介音後的韻相同（可押韻），例如 ㄢ／ㄧㄢ／ㄨㄢ</div></div>
 <div class="ri"><div class="n">聲調</div><div class="g">綠：聲調相同</div><div class="y">黃：同屬「平」（一、二聲）或同屬「仄」（三、四聲）</div></div>
 </div>
 <h3>困難模式</h3>
 <p>開啟後，每次新的猜測都必須符合先前得到的所有提示：</p>
-<p>・某一格得到<b>綠色</b>：之後猜的字，這一項必須和那個字完全相同。<br>・某一格得到<b>黃色</b>：之後猜的字，這一項和那個字比也必須是黃色（接近但不相同）。</p>
+<p>・某一格得到<b>綠色</b>：之後猜的字，這一項必須和那個字完全相同。<br>・某一格得到<b>黃色</b>：之後猜的字，這一項和那個字比也必須是黃色（接近但不相同）。<br>・部首格得到<b>斜紋黃</b>：之後猜的字，部首必須和那個字不同部、不同類，但部首筆畫相同。</p>
 <p>不符合時會告訴你哪一項不對，不算一次機會。困難模式只能在一局開始前切換。</p>
 <h3>部首分類</h3>
 <div class="grp" id="grp"></div>
 <h3>字庫與讀音</h3>
-<p class="note">可猜教育部常用國字 4,807 字，題目從其中最常見、讀音沒有爭議的 1,500 字抽出。部首依教育部《重編國語辭典》；部首筆畫一律以部首本字計算：氵算「水」4 畫、扌算「手」4 畫、艹算「艸」6 畫、⺼算「肉」6 畫、辶算「辵」7 畫。多音字以詞語中最常用的讀音判定（例如「行」算 ㄒㄧㄥˊ），每個猜過的字下方會顯示採用的注音。</p>
+<p class="note">可猜教育部常用國字 4,807 字，題目從其中最常見、讀音沒有爭議的 1,500 字抽出。部首與總筆畫依教育部《重編國語辭典》，總筆畫照實際寫法計算（例如「忙」6 畫、「道」13 畫）。部首格斜紋黃比對的部首筆畫則一律以部首本字計算：氵算「水」4 畫、扌算「手」4 畫、艹算「艸」6 畫、⺼算「肉」6 畫、辶算「辵」7 畫。多音字以詞語中最常用的讀音判定（例如「行」算 ㄒㄧㄥˊ），每個猜過的字下方會顯示採用的注音。</p>
 <a class="back" href="#">← 回到遊戲</a>
 </main>
 
@@ -132,8 +134,8 @@ function dayNo(){const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),
 const zy=g=>g.ini+g.fin+(g.tone===1?'':TN[g.tone]);
 
 function judge(g,a){return[
-  g.rad===a.rad?'G':g.grp===a.grp?'Y':'X',
-  g.rs===a.rs?'G':Math.abs(g.rs-a.rs)===1?'Y':'X',
+  g.rad===a.rad?'G':g.grp===a.grp?'Y':g.rs===a.rs?'R':'X',
+  g.ts===a.ts?'G':Math.abs(g.ts-a.ts)<=2?'Y':'X',
   g.ini===a.ini?'G':(ig(g.ini)>=0&&ig(g.ini)===ig(a.ini))?'Y':'X',
   g.fin===a.fin?'G':((g.med&&g.med===a.med)||(g.rh&&g.rh===a.rh))?'Y':'X',
   g.tone===a.tone?'G':pz(g.tone)===pz(a.tone)?'Y':'X']}
@@ -145,18 +147,19 @@ function hardCheck(n){
     const p=D[c],res=judge(p,a),rel=judge(n,p);
     for(let k=0;k<5;k++){
       if(res[k]==='G'&&rel[k]!=='G')return[
-        `部首必須是「${p.rad}」`,`部首筆畫必須是 ${p.rs} 畫`,`聲母必須是 ${p.ini||'無聲母'}`,`韻母必須是 ${p.fin||'空韻'}`,`必須是 ${p.tone} 聲`][k];
+        `部首必須是「${p.rad}」`,`總筆畫必須是 ${p.ts} 畫`,`聲母必須是 ${p.ini||'無聲母'}`,`韻母必須是 ${p.fin||'空韻'}`,`必須是 ${p.tone} 聲`][k];
       if(res[k]==='Y'&&rel[k]!=='Y')return[
-        `部首要和「${c}」同屬${GN[p.grp]}類、但不同部`,`部首筆畫要和「${c}」差 1 畫（${p.rs-1} 或 ${p.rs+1} 畫）`,`聲母要和「${c}」發音部位相同、但不是 ${p.ini}`,`韻母要和「${c}」介音或韻相同、但不是 ${p.fin}`,`聲調要和「${c}」同屬${pz(p.tone)}聲、但不是 ${p.tone} 聲`][k];
+        `部首要和「${c}」同屬${GN[p.grp]}類、但不同部`,`總筆畫要和「${c}」相差 2 畫以內、但不是 ${p.ts} 畫`,`聲母要和「${c}」發音部位相同、但不是 ${p.ini}`,`韻母要和「${c}」介音或韻相同、但不是 ${p.fin}`,`聲調要和「${c}」同屬${pz(p.tone)}聲、但不是 ${p.tone} 聲`][k];
+      if(res[k]==='R'&&rel[k]!=='R')return`部首要和「${c}」不同部、不同類，但部首筆畫相同（${p.rs} 畫）`;
     }
   }
   return'';
 }
 function cells(g,a,res,anim){
-  const arr=g.rs===a.rs?'':g.rs<a.rs?'↑':'↓';
+  const arr=g.ts===a.ts?'':g.ts<a.ts?'↑':'↓';
   return[
-    `<b>${g.form}${g.form!==g.rad?`<span class="vr">${g.rad}</span>`:''}</b><small>${GN[g.grp]}</small>`,
-    `<b>${g.rs}${arr}</b><small>畫</small>`,
+    `<b>${g.form}${g.form!==g.rad?`<span class="vr">${g.rad}</span>`:''}</b><small>${res[0]==='R'?'部首同畫':GN[g.grp]}</small>`,
+    `<b>${g.ts}${arr}</b><small>畫</small>`,
     `<b>${g.ini||'∅'}</b><small>${g.ini?'聲母':'無聲母'}</small>`,
     `<b>${g.fin||'∅'}</b><small>${g.fin?'韻母':'空韻'}</small>`,
     `<b>${g.tone}</b><small>聲・${pz(g.tone)}</small>`
@@ -180,13 +183,13 @@ function render(anim){
 function renderEnd(){
   const a=D[S.ans],win=S.state==='win',st=store.get('bsc-stats')||{p:0,w:0};
   $('end').innerHTML=`<div class="big">${a.c}</div><h2>${win?`答對了！用了 ${S.guesses.length} 次`:'這題沒猜到'}</h2>
-  <p>${a.rad}部${a.form!==a.rad?'（'+a.form+'）':''}・${a.rs} 畫・${GN[a.grp]}類</p>
+  <p>${a.rad}部${a.form!==a.rad?'（'+a.form+'）':''}・共 ${a.ts} 畫（部首 ${a.rs} 畫）・${GN[a.grp]}類</p>
   <p>${zy(a)}（${a.py}）${st.p?`・勝率 ${Math.round(st.w/st.p*100)}%`:''}</p>
   <div class="btns"><button class="p" id="share">複製成績</button><button id="again">再玩一題隨機</button></div>`;
   $('share').onclick=share;$('again').onclick=()=>newGame('rand');
 }
 function share(){
-  const a=D[S.ans],m={G:'🟩',Y:'🟨',X:'⬜'};
+  const a=D[S.ans],m={G:'🟩',Y:'🟨',R:'🟨',X:'⬜'};
   const head=(S.mode==='daily'?`每日一字 ${today()}`:'每日一字（隨機題）')+(S.hard?' 困難':'');
   const txt=head+' '+(S.state==='win'?S.guesses.length:'X')+'/'+MAX+'\n'+S.guesses.map(c=>judge(D[c],a).map(r=>m[r]).join('')).join('\n')+'\n\nhttps://prohisin.com/daily-char/';
   const b=$('share');
@@ -226,7 +229,7 @@ $('grp').innerHTML=Object.keys(GR).map(k=>`<b>${GN[k]}</b><span>${GR[k]}</span>`
 window.addEventListener('hashchange',route);route();
 msg('字庫載入中…');$('inp').disabled=true;$('go').disabled=true;
 fetch('data.json').then(r=>r.json()).then(j=>{
-  j.d.forEach(r=>{const[c,rad,form,rs,grp,ini,fin,med,rh,tone,py]=r;D[c]={c,rad,form,rs,grp,ini,fin,med,rh,tone,py}});
+  j.d.forEach(r=>{const[c,rad,form,rs,grp,ini,fin,med,rh,tone,py,ts]=r;D[c]={c,rad,form,rs,grp,ini,fin,med,rh,tone,py,ts}});
   CH=[...j.a].filter(c=>D[c]);
   const a=CH.slice(),r=rng(20261214);for(let i=a.length-1;i>0;i--){const k=Math.floor(r()*(i+1));[a[i],a[k]]=[a[k],a[i]]}order=a;
   $('inp').disabled=false;$('go').disabled=false;
