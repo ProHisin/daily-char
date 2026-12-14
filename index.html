@@ -99,20 +99,20 @@ form{display:flex;gap:8px}
 <p>六次機會猜出一個繁體常用字。每猜一個字，會比對它和答案的五個部件：綠色代表相同，黃色代表接近，灰色代表不符合。</p>
 <h3>綠色與黃色怎麼判定</h3>
 <div class="rl">
-<div class="ri"><div class="n">部首</div><div class="g">綠：同一個部首（氵與水、扌與手、艹與艸都算同部）</div><div class="y">黃：部首不同，但屬同一意義類別（見下方分類表）</div></div>
-<div class="ri"><div class="n">總筆畫</div><div class="g">綠：整個字的筆畫數相同</div><div class="y">黃：總筆畫相差 2 畫以內。<br><span class="sr"></span> 斜紋黃：總筆畫不同，但部首筆畫相同（格子下方會寫「部首同畫」）。<br>格子上的 ↑↓ 表示答案的總筆畫比你多或少</div></div>
+<div class="ri"><div class="n">部首</div><div class="g">綠：同一個部首（氵與水、扌與手、艹與艸都算同部）</div><div class="y">黃：部首不同，但屬同一意義類別（見下方分類表）。<br><span class="sr"></span> 斜紋黃：部首不同、也不同類，但部首筆畫相同（格子下方會寫「部首同畫」）</div></div>
+<div class="ri"><div class="n">總筆畫</div><div class="g">綠：整個字的筆畫數相同</div><div class="y">黃：總筆畫相差 2 畫以內。格子上的 ↑↓ 表示答案的總筆畫比你多或少</div></div>
 <div class="ri"><div class="n">聲母</div><div class="g">綠：聲母相同（無聲母也算一種）</div><div class="y">黃：發音部位相同：唇音 ㄅㄆㄇㄈ、舌尖 ㄉㄊㄋㄌ、舌根 ㄍㄎㄏ、舌面 ㄐㄑㄒ、翹舌 ㄓㄔㄕㄖ、平舌 ㄗㄘㄙ</div></div>
 <div class="ri"><div class="n">韻母</div><div class="g">綠：整個韻母相同</div><div class="y">黃：介音（ㄧㄨㄩ）相同，或去掉介音後的韻相同（可押韻），例如 ㄢ／ㄧㄢ／ㄨㄢ</div></div>
 <div class="ri"><div class="n">聲調</div><div class="g">綠：聲調相同</div><div class="y">黃：同屬「平」（一、二聲）或同屬「仄」（三、四聲）</div></div>
 </div>
 <h3>困難模式</h3>
 <p>開啟後，每次新的猜測都必須符合先前得到的所有提示：</p>
-<p>・某一格得到<b>綠色</b>：之後猜的字，這一項必須和那個字完全相同。<br>・某一格得到<b>黃色</b>：之後猜的字，這一項和那個字比也必須是黃色（接近但不相同）。<br>・筆畫格得到<b>斜紋黃</b>：之後猜的字，部首筆畫必須和那個字相同，總筆畫則不同。</p>
+<p>・某一格得到<b>綠色</b>：之後猜的字，這一項必須和那個字完全相同。<br>・某一格得到<b>黃色</b>：之後猜的字，這一項和那個字比也必須是黃色（接近但不相同）。<br>・部首格得到<b>斜紋黃</b>：之後猜的字，部首必須和那個字不同部、不同類，但部首筆畫相同。</p>
 <p>不符合時會告訴你哪一項不對，不算一次機會。困難模式只能在一局開始前切換。</p>
 <h3>部首分類</h3>
 <div class="grp" id="grp"></div>
 <h3>字庫與讀音</h3>
-<p class="note">可猜教育部常用國字 4,807 字，題目從其中最常見、讀音沒有爭議的 1,500 字抽出。部首與總筆畫依教育部《重編國語辭典》，總筆畫照實際寫法計算（例如「忙」6 畫、「道」13 畫）。斜紋黃比對的部首筆畫則一律以部首本字計算：氵算「水」4 畫、扌算「手」4 畫、艹算「艸」6 畫、⺼算「肉」6 畫、辶算「辵」7 畫。多音字以詞語中最常用的讀音判定（例如「行」算 ㄒㄧㄥˊ），每個猜過的字下方會顯示採用的注音。</p>
+<p class="note">可猜教育部常用國字 4,807 字，題目從其中最常見、讀音沒有爭議的 1,500 字抽出。部首與總筆畫依教育部《重編國語辭典》，總筆畫照實際寫法計算（例如「忙」6 畫、「道」13 畫）。部首格斜紋黃比對的部首筆畫則一律以部首本字計算：氵算「水」4 畫、扌算「手」4 畫、艹算「艸」6 畫、⺼算「肉」6 畫、辶算「辵」7 畫。多音字以詞語中最常用的讀音判定（例如「行」算 ㄒㄧㄥˊ），每個猜過的字下方會顯示採用的注音。</p>
 <a class="back" href="#">← 回到遊戲</a>
 </main>
 
@@ -134,8 +134,8 @@ function dayNo(){const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),
 const zy=g=>g.ini+g.fin+(g.tone===1?'':TN[g.tone]);
 
 function judge(g,a){return[
-  g.rad===a.rad?'G':g.grp===a.grp?'Y':'X',
-  g.ts===a.ts?'G':Math.abs(g.ts-a.ts)<=2?'Y':g.rs===a.rs?'R':'X',
+  g.rad===a.rad?'G':g.grp===a.grp?'Y':g.rs===a.rs?'R':'X',
+  g.ts===a.ts?'G':Math.abs(g.ts-a.ts)<=2?'Y':'X',
   g.ini===a.ini?'G':(ig(g.ini)>=0&&ig(g.ini)===ig(a.ini))?'Y':'X',
   g.fin===a.fin?'G':((g.med&&g.med===a.med)||(g.rh&&g.rh===a.rh))?'Y':'X',
   g.tone===a.tone?'G':pz(g.tone)===pz(a.tone)?'Y':'X']}
@@ -150,7 +150,7 @@ function hardCheck(n){
         `部首必須是「${p.rad}」`,`總筆畫必須是 ${p.ts} 畫`,`聲母必須是 ${p.ini||'無聲母'}`,`韻母必須是 ${p.fin||'空韻'}`,`必須是 ${p.tone} 聲`][k];
       if(res[k]==='Y'&&rel[k]!=='Y')return[
         `部首要和「${c}」同屬${GN[p.grp]}類、但不同部`,`總筆畫要和「${c}」相差 2 畫以內、但不是 ${p.ts} 畫`,`聲母要和「${c}」發音部位相同、但不是 ${p.ini}`,`韻母要和「${c}」介音或韻相同、但不是 ${p.fin}`,`聲調要和「${c}」同屬${pz(p.tone)}聲、但不是 ${p.tone} 聲`][k];
-      if(res[k]==='R'&&rel[k]!=='R')return`部首筆畫要和「${c}」相同（${p.rs} 畫），總筆畫則要差 3 畫以上`;
+      if(res[k]==='R'&&rel[k]!=='R')return`部首要和「${c}」不同部、不同類，但部首筆畫相同（${p.rs} 畫）`;
     }
   }
   return'';
@@ -158,8 +158,8 @@ function hardCheck(n){
 function cells(g,a,res,anim){
   const arr=g.ts===a.ts?'':g.ts<a.ts?'↑':'↓';
   return[
-    `<b>${g.form}${g.form!==g.rad?`<span class="vr">${g.rad}</span>`:''}</b><small>${GN[g.grp]}</small>`,
-    `<b>${g.ts}${arr}</b><small>${g.ts!==a.ts&&g.rs===a.rs?'部首同畫':'畫'}</small>`,
+    `<b>${g.form}${g.form!==g.rad?`<span class="vr">${g.rad}</span>`:''}</b><small>${res[0]==='R'?'部首同畫':GN[g.grp]}</small>`,
+    `<b>${g.ts}${arr}</b><small>畫</small>`,
     `<b>${g.ini||'∅'}</b><small>${g.ini?'聲母':'無聲母'}</small>`,
     `<b>${g.fin||'∅'}</b><small>${g.fin?'韻母':'空韻'}</small>`,
     `<b>${g.tone}</b><small>聲・${pz(g.tone)}</small>`
