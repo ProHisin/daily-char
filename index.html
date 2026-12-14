@@ -188,7 +188,7 @@ function renderEnd(){
 function share(){
   const a=D[S.ans],m={G:'🟩',Y:'🟨',X:'⬜'};
   const head=(S.mode==='daily'?`每日一字 ${today()}`:'每日一字（隨機題）')+(S.hard?' 困難':'');
-  const txt=head+' '+(S.state==='win'?S.guesses.length:'X')+'/'+MAX+'\n'+S.guesses.map(c=>judge(D[c],a).map(r=>m[r]).join('')).join('\n');
+  const txt=head+' '+(S.state==='win'?S.guesses.length:'X')+'/'+MAX+'\n'+S.guesses.map(c=>judge(D[c],a).map(r=>m[r]).join('')).join('\n').join('https://prohisin.com/daily-char\n');
   const b=$('share');
   navigator.clipboard.writeText(txt).then(()=>b.textContent='已複製',()=>{b.textContent='無法複製';msg(txt)});
 }
