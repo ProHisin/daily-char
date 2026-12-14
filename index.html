@@ -2,195 +2,236 @@
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>每日一字</title>
-<meta name="claude:search" content="一個類似 Wordle 的中文猜字遊戲：六次機會猜出一個繁體字。每次猜測會比對部首、部首筆畫、聲母、韻母、聲調五個部件，以綠色（完全相同）與黃色（接近）提示。注音為主、附漢語拼音，有每日題目與隨機題目。">
+<meta name="claude:search" content="每日一字：類似 Wordle 的中文猜字遊戲，六次機會猜出一個繁體常用字。每次猜測比對部首、部首筆畫、聲母、韻母、聲調五個部件，以綠色（相同）與黃色（接近）提示，可開啟困難模式。注音為主，附規則頁面。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#1b1b1b,#ececec);--mute:light-dark(#666,#a3a3a3);--red:light-dark(#b8281c,#7a1a12);--line:light-dark(#dcdcdc,#333);--cell:light-dark(#f2f2f2,#1e1e1e);--g:#3d9a50;--y:#d6a21e;--x:light-dark(#8b8b8b,#3c3c3e);--serif:"Noto Serif TC","Songti TC","PMingLiU",serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
 button,input{font:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 10px}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
-<style>
-header{background:var(--red);color:#fff;padding:18px 16px 22px}
-.wrap{max-width:760px;margin:0 auto}
-header .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
-h1{margin:0;font:900 40px/1.05 var(--serif);letter-spacing:.04em}
-header p{margin:4px 0 0;opacity:.9;font-size:15px}
-.modes{display:flex;gap:6px}
-.modes button{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid #ffffffaa;background:transparent;color:#fff}
-.modes button[aria-pressed=true]{background:#fff;color:#8f1d14;border-color:#fff;font-weight:700}
-</style>
-<header><div class="wrap"><div><h1>每日一字</h1><p>六次機會，從部首與讀音猜出一個常用字</p></div>
-<div class="modes"><button id="mDaily" aria-pressed="true">今日題目</button><button id="mRand" aria-pressed="false">隨機一題</button></div></div></header>
 
 <style>
-main{padding:16px 12px 8px}
-.board{display:grid;gap:6px}
-.row{display:grid;grid-template-columns:1.15fr repeat(5,minmax(0,1fr));gap:6px}
+header{background:var(--red);color:#fff}
+header .wrap{display:flex;align-items:center;gap:8px;min-height:56px}
+h1{margin:0 auto 0 0;font:900 26px/1 var(--serif);letter-spacing:.04em}
+.hb{min-height:40px;padding:0 12px;border-radius:20px;border:1.5px solid #ffffff99;background:transparent;color:#fff;font-size:15px;white-space:nowrap}
+.hb[aria-pressed=true]{background:#fff;color:#8f1d14;border-color:#fff;font-weight:700}
+@media(max-width:400px){.hb{padding:0 9px;font-size:14px}h1{font-size:22px}}
+</style>
+<header><div class="wrap"><h1>每日一字</h1>
+<button class="hb" id="mDaily" aria-pressed="true">今日</button><button class="hb" id="mRand" aria-pressed="false">隨機</button><a class="hb" href="#rules" id="toRules" style="display:flex;align-items:center;text-decoration:none">規則</a></div></header>
+
+<style>
+#game{display:flex;flex-direction:column;min-height:calc(100dvh - 56px);padding-top:8px;padding-bottom:10px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute);min-height:36px}
+.sw{display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--ink)}
+.sw input{appearance:none;width:42px;height:24px;border-radius:12px;background:var(--x);position:relative;margin:0;cursor:pointer;transition:background .2s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}
+.sw input:checked{background:var(--red)}.sw input:checked::after{left:21px}
+.sw input:disabled{opacity:.5;cursor:not-allowed}
+.board{display:grid;gap:5px;--h:clamp(44px,calc((100dvh - 290px)/6.4),66px)}
+.row{display:grid;grid-template-columns:1.1fr repeat(5,minmax(0,1fr));gap:5px}
 .hd div{font-size:13px;color:var(--mute);text-align:center;line-height:1.2}
-.t{aspect-ratio:1/1.05;border-radius:8px;background:var(--cell);border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.15;padding:2px;overflow:hidden}
-.t .vr{font-size:.55em;font-weight:400;margin-left:1px}.t .zy{font:400 12px/1.2 sans-serif;margin-top:4px;opacity:.75}.t.ch{font:900 clamp(30px,8vw,48px)/1 var(--serif);background:transparent;border-color:var(--ink)}
-.t b{font-size:clamp(17px,4.6vw,26px);font-weight:700}
-.t small{font-size:13px;opacity:.92}
+.t{height:var(--h);border-radius:7px;background:var(--cell);border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1;padding:1px;overflow:hidden}
+.t.ch{font:900 calc(var(--h)*.55)/1 var(--serif);background:transparent;border-color:var(--ink)}
+.t b{font-size:clamp(16px,calc(var(--h)*.34),22px);font-weight:700;white-space:nowrap}
+.t small{font-size:13px;opacity:.92;white-space:nowrap}
+.t .vr{font-size:.6em;font-weight:400;margin-left:1px}
+.t .zy{font:400 13px/1.1 sans-serif;margin-top:2px;opacity:.75}
 .t.G,.t.Y,.t.X{color:#fff;border-color:transparent}
 .t.G{background:var(--g)}.t.Y{background:var(--y);color:#1b1400}.t.X{background:var(--x)}
 .t.flip{animation:fl .45s both}
 @keyframes fl{0%{transform:rotateX(90deg)}100%{transform:none}}
 .shake{animation:sh .35s}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-form{display:flex;gap:8px;margin:16px 0 6px}
-#inp{flex:1;min-height:52px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink);font:900 26px var(--serif);text-align:center;padding:0 8px}
-#go{min-height:52px;padding:0 22px;border:0;border-radius:10px;background:var(--red);color:#fff;font-weight:700}
-#msg{min-height:1.6em;margin:0;color:var(--mute);font-size:15px;text-align:center}
-#end{display:none;margin:14px 0;padding:16px;border-radius:12px;border:2px solid var(--ink)}
-#end.on{display:block}
-#end h2{margin:0 0 6px;font-size:20px}
-#end .big{font:900 64px/1 var(--serif);float:left;margin:0 14px 4px 0}
-#end p{margin:0 0 4px}
-#end .btns{clear:both;display:flex;gap:8px;flex-wrap:wrap;padding-top:10px}
+.foot{margin-top:auto;padding-top:10px;position:sticky;bottom:0;background:var(--bg);padding-bottom:4px}
+form{display:flex;gap:8px}
+#inp{flex:1;min-height:50px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink);font:900 24px var(--serif);text-align:center;padding:0 8px}
+#go{min-height:50px;padding:0 24px;border:0;border-radius:10px;background:var(--red);color:#fff;font-weight:700}
+#msg{min-height:1.5em;margin:6px 0 0;color:var(--mute);font-size:14px;text-align:center}
+#msg.warn{color:light-dark(#a8231b,#ff8a7a)}
+#end{padding:12px 14px;border-radius:12px;border:2px solid var(--ink);display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}
+#end .big{font:900 56px/1 var(--serif);grid-row:span 3}
+#end h2{margin:0;font-size:18px}
+#end p{margin:0;font-size:15px}
+#end .btns{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;padding-top:6px}
 #end button{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;color:var(--ink)}
 #end button.p{background:var(--red);border-color:var(--red);color:#fff}
-#stats{font-size:14px;color:var(--mute);text-align:center;margin:4px 0 0}
 </style>
-<main class="wrap">
+<main id="game" class="wrap">
+<div class="bar"><label class="sw"><input type="checkbox" id="hard"> 困難模式</label><span id="info"></span></div>
 <div class="board" id="board" aria-live="polite"></div>
+<div class="foot">
 <form id="f" autocomplete="off"><input id="inp" maxlength="2" placeholder="輸入一個字" aria-label="輸入一個繁體字"><button id="go">猜</button></form>
+<section id="end" hidden></section>
 <p id="msg"></p>
-<section id="end"></section>
-<p id="stats"></p>
+</div>
 </main>
 
 <style>
-.rules{padding:8px 12px 28px}
-.rules h2{font:900 26px/1.1 var(--serif);margin:18px 0 10px}
+#rules{padding-top:6px;padding-bottom:32px}
+#rules h2{font:900 28px/1.1 var(--serif);margin:16px 0 8px}
+#rules h3{font-size:18px;margin:22px 0 8px}
+#rules p{margin:0 0 8px}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--red);color:#fff;text-decoration:none;font-weight:700;margin-top:10px}
 .rl{display:grid;gap:8px}
-.ri{display:grid;grid-template-columns:5.5em minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch;font-size:14px}
-.ri>div{padding:8px 10px;border-radius:8px;line-height:1.4}
-.ri .n{font-weight:700;background:var(--cell);font-size:15px;display:flex;align-items:center}
+.ri{display:grid;grid-template-columns:5.5em minmax(0,1fr) minmax(0,1fr);gap:6px;font-size:15px}
+.ri>div{padding:8px 10px;border-radius:8px;line-height:1.45}
+.ri .n{font-weight:700;background:var(--cell);display:flex;align-items:center}
 .ri .g{background:var(--g);color:#fff}.ri .y{background:var(--y);color:#1b1400}
-.note{font-size:14px;color:var(--mute);margin:10px 0 0}
-details{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}
-summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
-#lib{display:flex;flex-wrap:wrap;gap:4px;font:900 22px/1 var(--serif)}
-#lib button{width:42px;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--cell);color:var(--ink);font:inherit}
+.note{font-size:14px;color:var(--mute)}
+.grp{display:grid;grid-template-columns:4em minmax(0,1fr);gap:4px 10px;font-size:15px}
+.grp b{font-weight:700}.grp span{font-family:var(--serif);letter-spacing:.15em}
 @media(max-width:560px){.ri{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ri .n{grid-column:1/-1}}
 </style>
-<section class="rules wrap">
-<h2>綠色與黃色怎麼判定</h2>
+<main id="rules" class="wrap" hidden>
+<a class="back" href="#">← 回到遊戲</a>
+<h2>規則</h2>
+<p>六次機會猜出一個繁體常用字。每猜一個字，會比對它和答案的五個部件：綠色代表相同，黃色代表接近，灰色代表不符合。</p>
+<h3>綠色與黃色怎麼判定</h3>
 <div class="rl">
-<div class="ri"><div class="n">部首</div><div class="g">綠：同一個康熙部首（氵與水、扌與手、艹與艸都算同部）</div><div class="y">黃：部首不同，但屬同一意義類別：人體、自然、植物、動物、器物、動作、顏色、其他</div></div>
+<div class="ri"><div class="n">部首</div><div class="g">綠：同一個部首（氵與水、扌與手、艹與艸都算同部）</div><div class="y">黃：部首不同，但屬同一意義類別（見下方分類表）</div></div>
 <div class="ri"><div class="n">部首筆畫</div><div class="g">綠：筆畫數相同</div><div class="y">黃：相差 1 畫。格子上的 ↑↓ 表示答案的部首筆畫比你多或少</div></div>
 <div class="ri"><div class="n">聲母</div><div class="g">綠：聲母相同（無聲母也算一種）</div><div class="y">黃：發音部位相同：唇音 ㄅㄆㄇㄈ、舌尖 ㄉㄊㄋㄌ、舌根 ㄍㄎㄏ、舌面 ㄐㄑㄒ、翹舌 ㄓㄔㄕㄖ、平舌 ㄗㄘㄙ</div></div>
 <div class="ri"><div class="n">韻母</div><div class="g">綠：整個韻母相同</div><div class="y">黃：介音（ㄧㄨㄩ）相同，或去掉介音後的韻相同（可押韻），例如 ㄢ／ㄧㄢ／ㄨㄢ</div></div>
 <div class="ri"><div class="n">聲調</div><div class="g">綠：聲調相同</div><div class="y">黃：同屬「平」（一、二聲）或同屬「仄」（三、四聲）</div></div>
 </div>
-<p class="note">灰色代表不符合。部首依教育部《重編國語辭典》，部首筆畫一律以部首本字計算：氵算「水」4 畫、扌算「手」4 畫、艹算「艸」6 畫、⺼算「肉」6 畫、辶算「辵」7 畫。多音字以詞語中最常用的讀音判定（例如「行」算 ㄒㄧㄥˊ），每個猜過的字下方會顯示採用的注音。</p>
-<p class="note">可猜的字：教育部常用國字 <b id="cnt">4,807</b> 字全收。題目則從其中最常見、讀音沒有爭議的 <b id="acnt">1,500</b> 字抽出。</p>
-</section>
+<h3>困難模式</h3>
+<p>開啟後，每次新的猜測都必須符合先前得到的所有提示：</p>
+<p>・某一格得到<b>綠色</b>：之後猜的字，這一項必須和那個字完全相同。<br>・某一格得到<b>黃色</b>：之後猜的字，這一項和那個字比也必須是黃色（接近但不相同）。</p>
+<p>不符合時會告訴你哪一項不對，不算一次機會。困難模式只能在一局開始前切換。</p>
+<h3>部首分類</h3>
+<div class="grp" id="grp"></div>
+<h3>字庫與讀音</h3>
+<p class="note">可猜教育部常用國字 4,807 字，題目從其中最常見、讀音沒有爭議的 1,500 字抽出。部首依教育部《重編國語辭典》；部首筆畫一律以部首本字計算：氵算「水」4 畫、扌算「手」4 畫、艹算「艸」6 畫、⺼算「肉」6 畫、辶算「辵」7 畫。多音字以詞語中最常用的讀音判定（例如「行」算 ㄒㄧㄥˊ），每個猜過的字下方會顯示採用的注音。</p>
+<a class="back" href="#">← 回到遊戲</a>
+</main>
 
 <script>
 {
-let RAW=[],ANS='';
 const GN={body:'人體',nat:'自然',plant:'植物',ani:'動物',obj:'器物',act:'動作',col:'顏色',misc:'其他'};
-const D={};let CH=[],order=[];
+const GR={body:'人儿女子父心手足目耳口自肉首頁面舌牙齒鼻骨又寸力皮毛老尸彡髟身血而爪臣卩',nat:'日月夕雨水冫火風山石土阜巛金玉田气厂谷里邑鹵',plant:'木艸竹禾米瓜麥香生甘黍麻韭豆屮',ani:'牛羊犬馬鳥魚虫隹豕豸龍鹿鼠龜羽虍飛角黽禸釆',obj:'宀广門戶穴囗車舟刀戈巾衣糸革酉弓斤貝鼓用工襾勹食矢疒示臼高皿网缶瓦耒冖片几匚匸殳斗鼎鬲鬯韋聿弋矛爿冂',act:'走辵彳止舛夊攴欠言立音入曰行廴癶支疋至鬥見',col:'白黑黃青赤玄色',misc:'辛歹一二八十乙亠匕凵厶干氏小大文方辰丿丶丨亅卜廾毋尢幺己士彐爻无隶長非齊鬼艮比'};
 const IG=[['ㄅ','ㄆ','ㄇ','ㄈ'],['ㄉ','ㄊ','ㄋ','ㄌ'],['ㄍ','ㄎ','ㄏ'],['ㄐ','ㄑ','ㄒ'],['ㄓ','ㄔ','ㄕ','ㄖ'],['ㄗ','ㄘ','ㄙ']];
-const TN=['','ˉ','ˊ','ˇ','ˋ'],TC=['','一聲','二聲','三聲','四聲'];
+const TN=['','ˉ','ˊ','ˇ','ˋ'];
 const pz=t=>t<=2?'平':'仄';
 const ig=i=>IG.findIndex(g=>g.includes(i));
-const MAX=6;
+const MAX=6,D={};
 const $=id=>document.getElementById(id);
-let S={};
+let CH=[],order=[],S={};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function dayNo(){const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,0,1))/864e5)}
-const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const zy=g=>g.ini+g.fin+(g.tone===1?'':TN[g.tone]);
 
-function judge(g,a){
-  const out=[];
-  out.push(g.rad===a.rad?'G':g.grp===a.grp?'Y':'X');
-  out.push(g.rs===a.rs?'G':Math.abs(g.rs-a.rs)===1?'Y':'X');
-  out.push(g.ini===a.ini?'G':(ig(g.ini)>=0&&ig(g.ini)===ig(a.ini))?'Y':'X');
-  out.push(g.fin===a.fin?'G':((g.med&&g.med===a.med)||(g.rh&&g.rh===a.rh))?'Y':'X');
-  out.push(g.tone===a.tone?'G':pz(g.tone)===pz(a.tone)?'Y':'X');
-  return out;
+function judge(g,a){return[
+  g.rad===a.rad?'G':g.grp===a.grp?'Y':'X',
+  g.rs===a.rs?'G':Math.abs(g.rs-a.rs)===1?'Y':'X',
+  g.ini===a.ini?'G':(ig(g.ini)>=0&&ig(g.ini)===ig(a.ini))?'Y':'X',
+  g.fin===a.fin?'G':((g.med&&g.med===a.med)||(g.rh&&g.rh===a.rh))?'Y':'X',
+  g.tone===a.tone?'G':pz(g.tone)===pz(a.tone)?'Y':'X']}
+
+// hard mode: every earlier green/yellow must still hold between the new guess and that earlier guess
+function hardCheck(n){
+  const a=D[S.ans];
+  for(const c of S.guesses){
+    const p=D[c],res=judge(p,a),rel=judge(n,p);
+    for(let k=0;k<5;k++){
+      if(res[k]==='G'&&rel[k]!=='G')return[
+        `部首必須是「${p.rad}」`,`部首筆畫必須是 ${p.rs} 畫`,`聲母必須是 ${p.ini||'無聲母'}`,`韻母必須是 ${p.fin||'空韻'}`,`必須是 ${p.tone} 聲`][k];
+      if(res[k]==='Y'&&rel[k]!=='Y')return[
+        `部首要和「${c}」同屬${GN[p.grp]}類、但不同部`,`部首筆畫要和「${c}」差 1 畫（${p.rs-1} 或 ${p.rs+1} 畫）`,`聲母要和「${c}」發音部位相同、但不是 ${p.ini}`,`韻母要和「${c}」介音或韻相同、但不是 ${p.fin}`,`聲調要和「${c}」同屬${pz(p.tone)}聲、但不是 ${p.tone} 聲`][k];
+    }
+  }
+  return'';
 }
-function cells(g,a,res){
-  const arr=g.rs===a.rs?'':g.rs<a.rs?' ↑':' ↓';
-  return [
+function cells(g,a,res,anim){
+  const arr=g.rs===a.rs?'':g.rs<a.rs?'↑':'↓';
+  return[
     `<b>${g.form}${g.form!==g.rad?`<span class="vr">${g.rad}</span>`:''}</b><small>${GN[g.grp]}</small>`,
     `<b>${g.rs}${arr}</b><small>畫</small>`,
-    `<b>${g.ini||'∅'}</b><small>${g.ini?'':'無聲母'}</small>`,
-    `<b>${g.fin||'∅'}</b><small>${g.fin?'':'空韻'}</small>`,
+    `<b>${g.ini||'∅'}</b><small>${g.ini?'聲母':'無聲母'}</small>`,
+    `<b>${g.fin||'∅'}</b><small>${g.fin?'韻母':'空韻'}</small>`,
     `<b>${g.tone}</b><small>聲・${pz(g.tone)}</small>`
-  ].map((h,i)=>`<div class="t ${res[i]}${S.anim?' flip':''}" style="animation-delay:${i*90}ms">${h}</div>`).join('');
+  ].map((h,i)=>`<div class="t ${res[i]}${anim?' flip':''}" style="animation-delay:${i*90}ms">${h}</div>`).join('');
 }
-function render(){
-  const a=D[S.ans];let h='<div class="row hd"><div>字</div><div>部首</div><div>部首筆畫</div><div>聲母</div><div>韻母</div><div>聲調</div></div>';
+function render(anim){
+  const a=D[S.ans];
+  let h='<div class="row hd"><div>字</div><div>部首</div><div>筆畫</div><div>聲母</div><div>韻母</div><div>聲調</div></div>';
   for(let i=0;i<MAX;i++){
     const c=S.guesses[i];
-    if(c){const g=D[c];h+=`<div class="row" aria-label="${c}"><div class="t ch">${c}<small class="zy">${g.ini}${g.fin}${g.tone===1?'':TN[g.tone]}</small></div>${cells(g,a,judge(g,a))}</div>`}
+    if(c){const g=D[c];h+=`<div class="row" aria-label="${c}"><div class="t ch">${c}<small class="zy">${zy(g)}</small></div>${cells(g,a,judge(g,a),anim&&i===S.guesses.length-1)}</div>`}
     else h+=`<div class="row"><div class="t ch"></div>${'<div class="t"></div>'.repeat(5)}</div>`;
   }
-  $('board').innerHTML=h;S.anim=false;
-  const done=S.state!=='play';$('inp').disabled=done;$('go').disabled=done;
-  renderEnd();renderStats();
+  $('board').innerHTML=h;
+  $('hard').checked=S.hard;$('hard').disabled=S.guesses.length>0;
+  $('info').textContent=(S.mode==='daily'?today():'隨機題')+(S.hard?'・困難':'');
+  const done=S.state!=='play';
+  $('f').hidden=done;$('end').hidden=!done;
+  if(done)renderEnd();
 }
 function renderEnd(){
-  const e=$('end');if(S.state==='play'){e.className='';e.innerHTML='';return}
-  const a=D[S.ans],win=S.state==='win';
-  e.className='on';
-  e.innerHTML=`<div class="big">${a.c}</div><h2>${win?`答對了！用了 ${S.guesses.length} 次`:'這題沒猜到'}</h2>
-  <p>部首：${a.rad}${a.form!==a.rad?'（'+a.form+'）':''}，${a.rs} 畫・${GN[a.grp]}類</p>
-  <p>讀音：${a.ini}${a.fin}${a.tone===1?'':TN[a.tone]}（${a.py}）</p>
+  const a=D[S.ans],win=S.state==='win',st=store.get('bsc-stats')||{p:0,w:0};
+  $('end').innerHTML=`<div class="big">${a.c}</div><h2>${win?`答對了！用了 ${S.guesses.length} 次`:'這題沒猜到'}</h2>
+  <p>${a.rad}部${a.form!==a.rad?'（'+a.form+'）':''}・${a.rs} 畫・${GN[a.grp]}類</p>
+  <p>${zy(a)}（${a.py}）${st.p?`・勝率 ${Math.round(st.w/st.p*100)}%`:''}</p>
   <div class="btns"><button class="p" id="share">複製成績</button><button id="again">再玩一題隨機</button></div>`;
   $('share').onclick=share;$('again').onclick=()=>newGame('rand');
 }
-function renderStats(){const st=store.get('bsc-stats')||{p:0,w:0};$('stats').textContent=st.p?`已玩 ${st.p} 局・勝率 ${Math.round(st.w/st.p*100)}%`:''}
 function share(){
   const a=D[S.ans],m={G:'🟩',Y:'🟨',X:'⬜'};
-  const head=S.mode==='daily'?`每日一字 ${today()}`:'每日一字（隨機題）';
+  const head=(S.mode==='daily'?`每日一字 ${today()}`:'每日一字（隨機題）')+(S.hard?' 困難':'');
   const txt=head+' '+(S.state==='win'?S.guesses.length:'X')+'/'+MAX+'\n'+S.guesses.map(c=>judge(D[c],a).map(r=>m[r]).join('')).join('\n');
   const b=$('share');
-  navigator.clipboard.writeText(txt).then(()=>b.textContent='已複製',()=>{b.textContent='無法複製';$('msg').textContent=txt});
+  navigator.clipboard.writeText(txt).then(()=>b.textContent='已複製',()=>{b.textContent='無法複製';msg(txt)});
 }
-function save(){if(S.mode==='daily')store.set('bsc-daily',{d:today(),g:S.guesses,s:S.state})}
-function msg(t){$('msg').textContent=t}
+function save(){if(S.mode==='daily')store.set('bsc-daily',{d:today(),g:S.guesses,s:S.state,h:S.hard})}
+function msg(t,w){$('msg').textContent=t;$('msg').className=w?'warn':''}
+function shake(){const f=$('f');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}
 function guess(c){
   if(S.state!=='play')return;
   c=[...c.trim()][0]||'';
-  if(!c){msg('請輸入一個字');return}
-  if(!D[c]){msg(`「${c}」不在字庫裡，換一個字試試`);$('f').classList.remove('shake');void $('f').offsetWidth;$('f').classList.add('shake');return}
-  if(S.guesses.includes(c)){msg('這個字已經猜過了');return}
-  S.guesses.push(c);S.anim=true;
+  if(!c){msg('請輸入一個字',1);return}
+  if(!D[c]){msg(`「${c}」不在字庫裡，換一個字試試`,1);shake();return}
+  if(S.guesses.includes(c)){msg('這個字已經猜過了',1);shake();return}
+  if(S.hard){const why=hardCheck(D[c]);if(why){msg('困難模式：'+why,1);shake();return}}
+  S.guesses.push(c);
   if(c===S.ans)S.state='win';else if(S.guesses.length>=MAX)S.state='lose';
   if(S.state!=='play'){const st=store.get('bsc-stats')||{p:0,w:0};st.p++;if(S.state==='win')st.w++;store.set('bsc-stats',st)}
   msg(S.state==='play'?`還剩 ${MAX-S.guesses.length} 次`:'');
-  $('inp').value='';save();render();
+  $('inp').value='';save();render(true);
 }
 function newGame(mode){
-  S={mode,guesses:[],state:'play',anim:false};
+  S={mode,guesses:[],state:'play',hard:!!store.get('bsc-hard')};
   if(mode==='daily'){
     S.ans=order[((dayNo()%order.length)+order.length)%order.length];
-    const sv=store.get('bsc-daily');if(sv&&sv.d===today()){S.guesses=sv.g||[];S.state=sv.s||'play'}
-  }else{let c;do{c=CH[Math.floor(Math.random()*CH.length)]}while(c===S.ans);S.ans=c}
+    const sv=store.get('bsc-daily');if(sv&&sv.d===today()&&sv.g&&sv.g.length){S.guesses=sv.g;S.state=sv.s||'play';S.hard=!!sv.h}
+  }else S.ans=CH[Math.floor(Math.random()*CH.length)];
   $('mDaily').setAttribute('aria-pressed',mode==='daily');$('mRand').setAttribute('aria-pressed',mode==='rand');
-  msg(S.state==='play'?`共 ${MAX} 次機會`:'');render();
+  msg(S.state==='play'?`共 ${MAX} 次機會`:'');render(false);
 }
+function route(){const r=location.hash==='#rules';$('rules').hidden=!r;$('game').hidden=r;$('toRules').setAttribute('aria-pressed',r);window.scrollTo(0,0)}
 $('f').addEventListener('submit',e=>{e.preventDefault();guess($('inp').value)});
-$('mDaily').onclick=()=>newGame('daily');$('mRand').onclick=()=>newGame('rand');
+$('mDaily').onclick=()=>{if(location.hash)location.hash='';newGame('daily')};
+$('mRand').onclick=()=>{if(location.hash)location.hash='';newGame('rand')};
+$('hard').addEventListener('change',e=>{if(S.guesses.length){e.target.checked=S.hard;return}S.hard=e.target.checked;store.set('bsc-hard',S.hard);render(false);msg(S.hard?'已開啟困難模式':'已關閉困難模式')});
+$('grp').innerHTML=Object.keys(GR).map(k=>`<b>${GN[k]}</b><span>${GR[k]}</span>`).join('');
+window.addEventListener('hashchange',route);route();
 msg('字庫載入中…');$('inp').disabled=true;$('go').disabled=true;
 fetch('data.json').then(r=>r.json()).then(j=>{
-  RAW=j.d;RAW.forEach(r=>{const[c,rad,form,rs,grp,ini,fin,med,rh,tone,py]=r;D[c]={c,rad,form,rs,grp,ini,fin,med,rh,tone,py}});
+  j.d.forEach(r=>{const[c,rad,form,rs,grp,ini,fin,med,rh,tone,py]=r;D[c]={c,rad,form,rs,grp,ini,fin,med,rh,tone,py}});
   CH=[...j.a].filter(c=>D[c]);
   const a=CH.slice(),r=rng(20261214);for(let i=a.length-1;i>0;i--){const k=Math.floor(r()*(i+1));[a[i],a[k]]=[a[k],a[i]]}order=a;
-  $('cnt').textContent=RAW.length.toLocaleString();$('acnt').textContent=CH.length.toLocaleString();
+  $('inp').disabled=false;$('go').disabled=false;
   newGame('daily');
-}).catch(()=>msg('字庫載入失敗，請重新整理頁面'));
+}).catch(()=>msg('字庫載入失敗，請重新整理頁面',1));
 }
 </script>
 </body></html>
