@@ -23,10 +23,11 @@ header .wrap{display:flex;align-items:center;gap:8px;min-height:56px}
 h1{margin:0 auto 0 0;font:900 26px/1 var(--serif);letter-spacing:.04em}
 .hb{min-height:40px;padding:0 12px;border-radius:20px;border:1.5px solid #ffffff99;background:transparent;color:#fff;font-size:15px;white-space:nowrap}
 .hb[aria-pressed=true]{background:#fff;color:#8f1d14;border-color:#fff;font-weight:700}
+.sauth{--sa-color:#fff;--sa-border:1.5px solid #ffffff99;--sa-radius:20px;--sa-height:40px;--sa-font-size:15px;--sa-spacing:0;--sa-menu-accent:var(--red);--sa-initial-fg:var(--red)}.sauth:empty{display:none}
 @media(max-width:400px){.hb{padding:0 9px;font-size:14px}h1{font-size:22px}}
 </style>
 <header><div class="wrap"><h1>每日一字</h1>
-<button class="hb" id="mDaily" aria-pressed="true">今日</button><button class="hb" id="mRand" aria-pressed="false">隨機</button><a class="hb" href="#rules" id="toRules" style="display:flex;align-items:center;text-decoration:none">規則</a></div></header>
+<button class="hb" id="mDaily" aria-pressed="true">今日</button><button class="hb" id="mRand" aria-pressed="false">隨機</button><a class="hb" href="#rules" id="toRules" style="display:flex;align-items:center;text-decoration:none">規則</a><div class="sauth" data-site-auth></div></div></header>
 
 <style>
 #game{display:flex;flex-direction:column;min-height:calc(100dvh - 56px);padding-top:8px;padding-bottom:10px}
@@ -237,4 +238,6 @@ fetch('data.json').then(r=>r.json()).then(j=>{
 }).catch(()=>msg('字庫載入失敗，請重新整理頁面',1));
 }
 </script>
+<!-- 全站共用 Google 登入（ProHisin.github.io 的 /auth.js） -->
+<script type="module" src="/auth.js"></script>
 </body></html>
